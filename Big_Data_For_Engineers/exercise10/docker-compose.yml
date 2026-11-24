@@ -1,27 +1,45 @@
-# Use root/example as user/password credentials
-version: '2'
-
 services:
-
-  mongo:
-    image: mongo
-    container_name: mongo
-    restart: no
-
-  mongo-express:
-    image: mongo-express
-    restart: no
-    ports:
-      - 8081:8081
+  db:
+    image: postgres:17.6
+    volumes:
+      - ./db/:/docker-entrypoint-initdb.d/:ro
+    environment:
+      POSTGRES_PASSWORD: example
 
   jupyter:
-    container_name: jupyter10
-    build:
-      context: ./jupyter
-    restart: no
-    ports:
-      - 8888:8888
-    user: root
+    image: ghcr.io/rumbledb/bigdata-exam-magic-box:latest
+    pull_policy: daily
+    environment:
+      - TERM=dumb
     volumes:
-      - ./:/home/jovyan
-    command: ["start.sh", "jupyter", "lab", "--NotebookApp.token=''"]
+      - ./:/home
+    ports:
+      - "127.0.0.1:8888:8888"
+      - "127.0.0.1:4040:4040"
+
+  adminer:
+    image: adminer:6.2.0
+    ports:
+      - "127.0.0.1:8080:8080"
+
+  # Document Stores
+  mongo:
+    image: docker.io/library/mongo:8.0
+    container_name: mongo
+    restart: "no"
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - ./:/home
+      - ./init-mongo.sh:/docker-entrypoint-initdb.d/init-mongo.sh:ro
+
+  mongo-express:
+    image: docker.io/library/mongo-express:latest
+    restart: "no"
+    ports:
+      - "127.0.0.1:8081:8081"
+    environment:
+      - ME_CONFIG_MONGODB_SERVER=mongo
+      - ME_CONFIG_BASICAUTH=false
+    depends_on:
+      - mongo

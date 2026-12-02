@@ -1,0 +1,6 @@
+[
+  {"name": "acme/atlas", "team": "Data Systems"},
+  {"name": "acme/beam", "team": "Data Systems"},
+  {"name": "acme/cloud", "team": "Infrastructure"},
+  {"name": "acme/dormant", "team": "Infrastructure"}
+]

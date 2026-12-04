@@ -1,22 +1,23 @@
-version: "3.2"
-
 services:
   jupyter:
-    container_name: jupyter
-    image: jupyter/base-notebook
-    restart: always
-    ports:
-      - 8888:8888
+    image: ghcr.io/rumbledb/bigdata-exam-magic-box:latest
+    pull_policy: daily
     volumes:
-      - ./:/home/jovyan
-    command: ["start.sh", "jupyter", "lab", "--NotebookApp.token=''"]
-
-  neo4j:
-    container_name: neo4j
-    image: neo4j:5.14
-    restart: always
+      - ./:/home
     ports:
-      - 7474:7474
-      - 7687:7687
+      - "127.0.0.1:8888:8888"
+
+  # Graph Databases
+  neo4j:
+    image: docker.io/library/neo4j:5.26
+    container_name: neo4j
+    restart: "no"
+    ports:
+      - "127.0.0.1:7474:7474"
+      - "127.0.0.1:7687:7687"
     environment:
       - NEO4J_AUTH=none
+      # Loading the Discogs graph creates 1,000,000 nodes in one transaction,
+      # which needs about 2.25 GB of heap and no per-transaction memory limit.
+      - NEO4J_server_memory_heap_max__size=2560m
+      - NEO4J_dbms_memory_transaction_total_max=0

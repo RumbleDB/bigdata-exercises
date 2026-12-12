@@ -1,22 +1,22 @@
 CREATE TABLE REGION  (
         regionId        INTEGER NOT NULL PRIMARY KEY,
-        regionName      CHAR(25) NOT NULL);
+        regionName      VARCHAR(25) NOT NULL);
 
 CREATE TABLE NATION  (
         nationId        INTEGER NOT NULL PRIMARY KEY,
-        nationName      CHAR(25) NOT NULL,
+        nationName      VARCHAR(25) NOT NULL,
         regionId        INTEGER NOT NULL REFERENCES REGION(regionId));
 
 CREATE TABLE PART  (
         partId          INTEGER NOT NULL PRIMARY KEY,
         partName        VARCHAR(55) NOT NULL,
-        partBrand       CHAR(10) NOT NULL,
+        partBrand       VARCHAR(10) NOT NULL,
         partType        VARCHAR(25) NOT NULL,
         partRetailPrice DECIMAL(15,2) NOT NULL);
 
 CREATE TABLE SUPPLIER (
         supplierId      INTEGER NOT NULL PRIMARY KEY,
-        supplierName    CHAR(25) NOT NULL,
+        supplierName    VARCHAR(25) NOT NULL,
         nationId        INTEGER NOT NULL REFERENCES NATION(nationId));
 
 CREATE TABLE SUPPLYPART(
@@ -34,7 +34,7 @@ CREATE TABLE ORDERS  (
         orderId         INTEGER NOT NULL PRIMARY KEY,
         customerId      INTEGER NOT NULL REFERENCES CUSTOMER(customerId),
         orderDate       DATE NOT NULL,
-        orderPriority   CHAR(15) NOT NULL);
+        orderPriority   VARCHAR(15) NOT NULL);
 
 CREATE TABLE ORDERLINE (
         orderId         INTEGER NOT NULL REFERENCES ORDERS(orderId),

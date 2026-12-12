@@ -1,26 +1,19 @@
-# Use postgres/example user/password credentials
-version: '3.1'
-
 services:
-
-  db:
-    image: postgres:16.2
-    volumes:
-      - ./data/:/docker-entrypoint-initdb.d/
-    environment:
-      POSTGRES_USER: postgres
-      POSTGRES_DB: tpch-db
-      POSTGRES_PASSWORD: bigdataclass
-    ports:
-      - 5432:5432
-    restart: always
-
   jupyter:
-    build: ./jupyter_docker
+    image: ghcr.io/rumbledb/bigdata-exam-magic-box:latest
+    pull_policy: daily
     volumes:
-      - ./:/home/jupyter
+      - ./:/home
     ports:
-      - 8888:8888
-    working_dir: /home/jupyter
-    restart: always
+      - "127.0.0.1:8888:8888"
 
+  # OLAP Cubes: on the first start, PostgreSQL runs schema.sql, then
+  # tpch_load.sql, creating the TPC-H tables and loading the .tbl files.
+  # Run `docker compose down -v` to reset the database.
+  db:
+    image: docker.io/library/postgres:17.6
+    volumes:
+      - ./data/:/docker-entrypoint-initdb.d/:ro
+    environment:
+      POSTGRES_PASSWORD: example
+      POSTGRES_DB: tpch-db
